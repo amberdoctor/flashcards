@@ -67,7 +67,7 @@ window.CARDS = [
   { word: "all done",  pic: "", group: "signs" },
   { word: "please",    pic: "", group: "signs" },
   { word: "thank you", pic: "", group: "signs" },
-  { word: "welcome",   pic: "", group: "signs" },
+  { word: "you're welcome", pic: "", group: "signs" },
   { word: "milk",      pic: "", group: "signs" },
   { word: "drink",     pic: "", group: "signs" },
   { word: "eat",       pic: "", group: "signs" },
