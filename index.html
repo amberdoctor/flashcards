@@ -37,12 +37,12 @@
     border: 0; padding: 0; font: 700 14px/30px system-ui, sans-serif; text-align: center;
     color: #fff; opacity: .28; cursor: pointer; }
   .tiny:active, .mark:active { opacity: .9; }
-  #backBtn { left: calc(8px + env(safe-area-inset-left)); bottom: calc(8px + env(safe-area-inset-bottom)); background: #6b5a4a; }
-  #menuBtn { right: calc(8px + env(safe-area-inset-right)); bottom: calc(8px + env(safe-area-inset-bottom)); background: #6b5a4a; }
-  #marks { position: fixed; z-index: 5; top: calc(6px + env(safe-area-inset-top)); left: 0; right: 0;
-    display: flex; justify-content: center; flex-wrap: wrap; gap: 5px; padding: 0 6px; }
-  .mark { border: 0; border-radius: 999px; padding: 5px 8px; color: #fff; opacity: .3; cursor: pointer;
-    font: 600 11px/1.2 system-ui, sans-serif; white-space: nowrap; }
+  #bar { position: fixed; z-index: 5; top: calc(6px + env(safe-area-inset-top)); left: 0; right: 0;
+    display: flex; align-items: center; gap: 4px; padding: 0 calc(6px + env(safe-area-inset-right)) 0 calc(6px + env(safe-area-inset-left)); }
+  #menuBtn { position: static; flex: none; width: 24px; height: 24px; font-size: 12px; line-height: 24px; background: #6b5a4a; }
+  #marks { flex: 1; display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 4px; }
+  .mark { border: 0; border-radius: 999px; padding: 5px 6px; color: #fff; opacity: .3; cursor: pointer;
+    font: 600 10.5px/1.2 system-ui, sans-serif; white-space: nowrap; }
   .mark[data-r="own"]   { background: #3f7d4e; }
   .mark[data-r="sign"]  { background: #7a5fa6; }
   .mark[data-r="copy"]  { background: #5b7fa6; }
@@ -83,7 +83,7 @@
 <div id="hint"></div>
 <div id="flash"></div>
 
-<button class="tiny" id="backBtn" aria-label="Previous card">‹</button>
+<div id="bar">
 <button class="tiny" id="menuBtn" aria-label="Settings">⋯</button>
 <div id="marks">
   <button class="mark" data-r="own">Said it</button>
@@ -92,11 +92,12 @@
   <button class="mark" data-r="sound">Just a sound</button>
   <button class="mark" data-r="none">Didn't say</button>
 </div>
+</div>
 
 <div id="panel">
   <div id="sheet">
     <h2>Leo's flashcards</h2>
-    <p class="small">Tap anywhere on a card to skip it. Mark each card with the small buttons along the top: <b>Said it</b> (on his own, no prompting), <b>Signed it</b> (answered with the ASL sign instead of the word), <b>Copied me</b> (after you said it), <b>Just a sound</b> (first sound or a close try, like "ah" for on or "mmm" for M), or <b>Didn't say</b>. Cards he says on his own come up less and less; the others come up more. ‹ goes back a card.</p>
+    <p class="small">Tap anywhere on a card to skip it; swipe right to go back a card. Mark each card with the small buttons along the top: <b>Said it</b> (on his own, no prompting), <b>Signed it</b> (answered with the ASL sign instead of the word), <b>Copied me</b> (after you said it), <b>Just a sound</b> (first sound or a close try, like "ah" for on or "mmm" for M), or <b>Didn't say</b>. Cards he says on his own come up less and less; the others come up more.</p>
 
     <h3>Show these cards</h3>
     <div class="chips" id="groups"></div>
@@ -144,7 +145,7 @@
 
   // ---- spaced repetition: weighted pick, low boxes far more likely ----
   const history = [];   // ids shown, newest last
-  let pos = -1;         // position in history (for back button)
+  let pos = -1;         // position in history (for going back)
   const pool = () => window.CARDS.filter(c => state.groups.includes(c.group));
 
   function pick() {
@@ -225,7 +226,6 @@
   const stop = fn => e => { e.stopPropagation(); e.preventDefault(); fn(); };
   cardEl.addEventListener("click", next);
   document.querySelectorAll(".mark").forEach(b => b.addEventListener("click", stop(() => mark(b.dataset.r))));
-  $("backBtn").addEventListener("click", stop(back));
   $("menuBtn").addEventListener("click", stop(openPanel));
   $("closePanel").addEventListener("click", closePanel);
   $("panel").addEventListener("click", e => { if (e.target.id === "panel") closePanel(); });
