@@ -91,7 +91,6 @@
 
     <h3>Options</h3>
     <div class="chips">
-      <button class="chip" id="optPics">Pictures</button>
       <button class="chip" id="optHint">Grown-up hints</button>
       <button class="chip" id="optFull">Full screen</button>
     </div>
@@ -160,7 +159,7 @@
     colorIdx = (colorIdx + 1 + Math.floor(Math.random() * (COLORS.length - 1))) % COLORS.length;
     cardEl.style.backgroundColor = c.word === "red" ? "#ffd1cc" : COLORS[colorIdx];
     cardEl.classList.toggle("letter", c.group === "letters");
-    cardEl.classList.toggle("nopic", !state.pics || !c.pic);
+    cardEl.classList.toggle("nopic", !c.pic);
     picEl.textContent = c.pic || "";
     wordEl.textContent = c.word;
     const bits = [];
@@ -230,7 +229,6 @@
       };
       g.appendChild(b);
     }
-    $("optPics").classList.toggle("on", state.pics);
     $("optHint").classList.toggle("on", state.hints);
     $("optFull").classList.toggle("on", !!document.fullscreenElement);
     $("today").textContent = `· today ✓ ${state.dayRight}  ✕ ${state.dayWrong}`;
@@ -250,7 +248,6 @@
        <td class="n"><span class="lvl"><i style="width:${(r.box / MAX_BOX) * 100}%"></i></span></td>
        <td class="n">✓ ${r.right} &nbsp;✕ ${r.wrong}</td></tr>`).join("");
   }
-  $("optPics").onclick = e => { state.pics = !state.pics; e.target.classList.toggle("on", state.pics); save(); };
   $("optHint").onclick = e => { state.hints = !state.hints; e.target.classList.toggle("on", state.hints); save(); };
   $("optFull").onclick = async e => {
     try { document.fullscreenElement ? await document.exitFullscreen() : await document.documentElement.requestFullscreen(); } catch {}
