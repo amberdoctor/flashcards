@@ -48,7 +48,7 @@ window.CARDS = [
   { word: "hop",         pic: "🐰", group: "books" },
 
   // Sounds for things
-  { word: "arf arf",     pic: "🐕", group: "sounds", note: "doggie says…" },
+  { word: "arf",         pic: "", group: "sounds" },
   { word: "whirrr",      pic: "🌀", group: "sounds", note: "the fan goes…" },
 
   // Letters
