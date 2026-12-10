@@ -36,11 +36,17 @@
   .tiny { position: fixed; z-index: 5; width: 30px; height: 30px; border-radius: 50%;
     border: 0; padding: 0; font: 700 14px/30px system-ui, sans-serif; text-align: center;
     color: #fff; opacity: .28; cursor: pointer; }
-  .tiny:active { opacity: .9; }
-  #wrong { left: calc(8px + env(safe-area-inset-left)); bottom: calc(8px + env(safe-area-inset-bottom)); background: #b4553b; }
-  #right { right: calc(8px + env(safe-area-inset-right)); bottom: calc(8px + env(safe-area-inset-bottom)); background: #3f7d4e; }
-  #menuBtn { right: calc(8px + env(safe-area-inset-right)); top: calc(8px + env(safe-area-inset-top)); background: #6b5a4a; }
-  #backBtn { left: calc(8px + env(safe-area-inset-left)); top: calc(8px + env(safe-area-inset-top)); background: #6b5a4a; }
+  .tiny:active, .mark:active { opacity: .9; }
+  #backBtn { left: calc(8px + env(safe-area-inset-left)); bottom: calc(8px + env(safe-area-inset-bottom)); background: #6b5a4a; }
+  #menuBtn { right: calc(8px + env(safe-area-inset-right)); bottom: calc(8px + env(safe-area-inset-bottom)); background: #6b5a4a; }
+  #marks { position: fixed; z-index: 5; top: calc(6px + env(safe-area-inset-top)); left: 0; right: 0;
+    display: flex; justify-content: center; gap: 6px; padding: 0 8px; }
+  .mark { border: 0; border-radius: 999px; padding: 5px 9px; color: #fff; opacity: .3; cursor: pointer;
+    font: 600 11px/1.2 system-ui, sans-serif; white-space: nowrap; }
+  .mark[data-r="own"]   { background: #3f7d4e; }
+  .mark[data-r="copy"]  { background: #5b7fa6; }
+  .mark[data-r="sound"] { background: #b08a2e; }
+  .mark[data-r="none"]  { background: #b4553b; }
   #flash { position: fixed; inset: 0; pointer-events: none; opacity: 0; transition: opacity .25s; z-index: 4; }
 
   /* Settings panel */
@@ -78,13 +84,17 @@
 
 <button class="tiny" id="backBtn" aria-label="Previous card">‹</button>
 <button class="tiny" id="menuBtn" aria-label="Settings">⋯</button>
-<button class="tiny" id="wrong" aria-label="He didn't get it">✕</button>
-<button class="tiny" id="right" aria-label="He got it">✓</button>
+<div id="marks">
+  <button class="mark" data-r="own">Said it</button>
+  <button class="mark" data-r="copy">Copied me</button>
+  <button class="mark" data-r="sound">Just a sound</button>
+  <button class="mark" data-r="none">Didn't say</button>
+</div>
 
 <div id="panel">
   <div id="sheet">
     <h2>Leo's flashcards</h2>
-    <p class="small">Tap anywhere on a card to skip it. Use the tiny ✓ (bottom right) and ✕ (bottom left) to mark whether he said it. Cards he gets right come up less often; cards he misses come up more.</p>
+    <p class="small">Tap anywhere on a card to skip it. Mark each card with the small buttons along the top: <b>Said it</b> (on his own, no prompting), <b>Copied me</b> (after you said it), <b>Just a sound</b> (first sound or a close try, like "ah" for on or "mmm" for M), or <b>Didn't say</b>. Cards he says on his own come up less and less; the others come up more. ‹ goes back a card.</p>
 
     <h3>Show these cards</h3>
     <div class="chips" id="groups"></div>
@@ -96,6 +106,7 @@
     </div>
 
     <h3>Progress <span id="today" style="text-transform:none;letter-spacing:0;font-weight:400"></span></h3>
+    <p class="small" style="margin-bottom:6px">Numbers are: said it · copied me · just a sound · didn't say. The bar fills as he says it on his own.</p>
     <table id="stats"></table>
     <p class="small" style="margin-top:8px">Progress is saved in this phone's browser only.</p>
 
@@ -117,12 +128,17 @@
   // ---- storage (safe if blocked) ----
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
-  const state = Object.assign({ cards: {}, groups: Object.keys(GROUPS), pics: true, hints: true, day: "", dayRight: 0, dayWrong: 0 }, load());
-  const today = new Date().toDateString();
-  if (state.day !== today) { state.day = today; state.dayRight = 0; state.dayWrong = 0; }
+  const state = Object.assign({ cards: {}, groups: Object.keys(GROUPS), hints: true, day: "", today: {} }, load());
+  const todayStr = new Date().toDateString();
+  if (state.day !== todayStr || !state.today) { state.day = todayStr; state.today = {}; }
+  // carry over counts from the earlier right/wrong version
+  for (const r of Object.values(state.cards)) {
+    if (r.right) { r.own = (r.own || 0) + r.right; delete r.right; }
+    if (r.wrong) { r.none = (r.none || 0) + r.wrong; delete r.wrong; }
+  }
 
   const idOf = c => c.group + ":" + c.word;
-  const rec = c => (state.cards[idOf(c)] ||= { box: 1, right: 0, wrong: 0, seen: 0 });
+  const rec = c => (state.cards[idOf(c)] ||= { box: 1, seen: 0 });
 
   // ---- spaced repetition: weighted pick, low boxes far more likely ----
   const history = [];   // ids shown, newest last
@@ -183,11 +199,20 @@
     const f = $("flash"); f.style.background = color; f.style.opacity = ".18";
     setTimeout(() => f.style.opacity = "0", 160);
   }
-  function mark(ok) {
+  // how each result moves the card: higher box = shown less often
+  const RESULTS = {
+    own:   { color: "#3f7d4e", box: b => Math.min(MAX_BOX, b + 1) },
+    copy:  { color: "#5b7fa6", box: b => Math.min(b, 2) },
+    sound: { color: "#b08a2e", box: b => Math.min(b, 1) },
+    none:  { color: "#b4553b", box: () => 0 },
+  };
+  function mark(kind) {
     if (!current) return;
-    const r = rec(current);
-    if (ok) { r.right++; r.box = Math.min(MAX_BOX, r.box + 1); state.dayRight++; flash("#3f7d4e"); }
-    else    { r.wrong++; r.box = 0; state.dayWrong++; flash("#b4553b"); }
+    const r = rec(current), res = RESULTS[kind];
+    r[kind] = (r[kind] || 0) + 1;
+    r.box = res.box(r.box);
+    state.today[kind] = (state.today[kind] || 0) + 1;
+    flash(res.color);
     r.last = Date.now();
     save();
     setTimeout(next, 180);
@@ -196,8 +221,7 @@
   // ---- events ----
   const stop = fn => e => { e.stopPropagation(); e.preventDefault(); fn(); };
   cardEl.addEventListener("click", next);
-  $("right").addEventListener("click", stop(() => mark(true)));
-  $("wrong").addEventListener("click", stop(() => mark(false)));
+  document.querySelectorAll(".mark").forEach(b => b.addEventListener("click", stop(() => mark(b.dataset.r))));
   $("backBtn").addEventListener("click", stop(back));
   $("menuBtn").addEventListener("click", stop(openPanel));
   $("closePanel").addEventListener("click", closePanel);
@@ -205,8 +229,10 @@
   document.addEventListener("keydown", e => {
     if (e.key === "ArrowRight" || e.key === " ") next();
     else if (e.key === "ArrowLeft") back();
-    else if (e.key === "y") mark(true);
-    else if (e.key === "n") mark(false);
+    else if (e.key === "1") mark("own");
+    else if (e.key === "2") mark("copy");
+    else if (e.key === "3") mark("sound");
+    else if (e.key === "4") mark("none");
   });
   // swipe left/right
   let sx = null;
@@ -231,7 +257,7 @@
     }
     $("optHint").classList.toggle("on", state.hints);
     $("optFull").classList.toggle("on", !!document.fullscreenElement);
-    $("today").textContent = `· today ✓ ${state.dayRight}  ✕ ${state.dayWrong}`;
+    renderToday();
     renderStats();
     $("panel").classList.add("open");
   }
@@ -240,13 +266,17 @@
     if (!current || !state.groups.includes(current.group)) { history.length = 0; pos = -1; next(); }
     else show(current);
   }
+  function renderToday() {
+    const t = state.today;
+    $("today").textContent = `· today: said ${t.own || 0}, copied ${t.copy || 0}, sound ${t.sound || 0}, didn't ${t.none || 0}`;
+  }
   function renderStats() {
     const rows = window.CARDS.map(c => ({ c, r: rec(c) }))
-      .sort((a, b) => a.r.box - b.r.box || (b.r.wrong - a.r.wrong) || a.c.word.localeCompare(b.c.word));
+      .sort((a, b) => a.r.box - b.r.box || ((b.r.none || 0) - (a.r.none || 0)) || a.c.word.localeCompare(b.c.word));
     $("stats").innerHTML = rows.map(({ c, r }) =>
-      `<tr><td>${c.pic || ""} ${c.word}</td>
+      `<tr><td>${c.word}</td>
        <td class="n"><span class="lvl"><i style="width:${(r.box / MAX_BOX) * 100}%"></i></span></td>
-       <td class="n">✓ ${r.right} &nbsp;✕ ${r.wrong}</td></tr>`).join("");
+       <td class="n">${r.own || 0} · ${r.copy || 0} · ${r.sound || 0} · ${r.none || 0}</td></tr>`).join("");
   }
   $("optHint").onclick = e => { state.hints = !state.hints; e.target.classList.toggle("on", state.hints); save(); };
   $("optFull").onclick = async e => {
@@ -255,8 +285,7 @@
   };
   $("resetBtn").onclick = () => {
     if (!confirmReset()) return;
-    state.cards = {}; state.dayRight = 0; state.dayWrong = 0; save(); renderStats();
-    $("today").textContent = "· today ✓ 0  ✕ 0";
+    state.cards = {}; state.today = {}; save(); renderStats(); renderToday();
   };
   let resetArmed = false;
   function confirmReset() {   // tap twice instead of a blocking dialog
