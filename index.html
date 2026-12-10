@@ -40,10 +40,11 @@
   #backBtn { left: calc(8px + env(safe-area-inset-left)); bottom: calc(8px + env(safe-area-inset-bottom)); background: #6b5a4a; }
   #menuBtn { right: calc(8px + env(safe-area-inset-right)); bottom: calc(8px + env(safe-area-inset-bottom)); background: #6b5a4a; }
   #marks { position: fixed; z-index: 5; top: calc(6px + env(safe-area-inset-top)); left: 0; right: 0;
-    display: flex; justify-content: center; gap: 6px; padding: 0 8px; }
-  .mark { border: 0; border-radius: 999px; padding: 5px 9px; color: #fff; opacity: .3; cursor: pointer;
+    display: flex; justify-content: center; flex-wrap: wrap; gap: 5px; padding: 0 6px; }
+  .mark { border: 0; border-radius: 999px; padding: 5px 8px; color: #fff; opacity: .3; cursor: pointer;
     font: 600 11px/1.2 system-ui, sans-serif; white-space: nowrap; }
   .mark[data-r="own"]   { background: #3f7d4e; }
+  .mark[data-r="sign"]  { background: #7a5fa6; }
   .mark[data-r="copy"]  { background: #5b7fa6; }
   .mark[data-r="sound"] { background: #b08a2e; }
   .mark[data-r="none"]  { background: #b4553b; }
@@ -86,6 +87,7 @@
 <button class="tiny" id="menuBtn" aria-label="Settings">⋯</button>
 <div id="marks">
   <button class="mark" data-r="own">Said it</button>
+  <button class="mark" data-r="sign">Signed it</button>
   <button class="mark" data-r="copy">Copied me</button>
   <button class="mark" data-r="sound">Just a sound</button>
   <button class="mark" data-r="none">Didn't say</button>
@@ -94,7 +96,7 @@
 <div id="panel">
   <div id="sheet">
     <h2>Leo's flashcards</h2>
-    <p class="small">Tap anywhere on a card to skip it. Mark each card with the small buttons along the top: <b>Said it</b> (on his own, no prompting), <b>Copied me</b> (after you said it), <b>Just a sound</b> (first sound or a close try, like "ah" for on or "mmm" for M), or <b>Didn't say</b>. Cards he says on his own come up less and less; the others come up more. ‹ goes back a card.</p>
+    <p class="small">Tap anywhere on a card to skip it. Mark each card with the small buttons along the top: <b>Said it</b> (on his own, no prompting), <b>Signed it</b> (answered with the ASL sign instead of the word), <b>Copied me</b> (after you said it), <b>Just a sound</b> (first sound or a close try, like "ah" for on or "mmm" for M), or <b>Didn't say</b>. Cards he says on his own come up less and less; the others come up more. ‹ goes back a card.</p>
 
     <h3>Show these cards</h3>
     <div class="chips" id="groups"></div>
@@ -106,7 +108,7 @@
     </div>
 
     <h3>Progress <span id="today" style="text-transform:none;letter-spacing:0;font-weight:400"></span></h3>
-    <p class="small" style="margin-bottom:6px">Numbers are: said it · copied me · just a sound · didn't say. The bar fills as he says it on his own.</p>
+    <p class="small" style="margin-bottom:6px">Numbers are: said it · signed it · copied me · just a sound · didn't say. The bar fills as he says it on his own.</p>
     <table id="stats"></table>
     <p class="small" style="margin-top:8px">Progress is saved in this phone's browser only.</p>
 
@@ -202,6 +204,7 @@
   // how each result moves the card: higher box = shown less often
   const RESULTS = {
     own:   { color: "#3f7d4e", box: b => Math.min(MAX_BOX, b + 1) },
+    sign:  { color: "#7a5fa6", box: b => Math.min(b, 2) },
     copy:  { color: "#5b7fa6", box: b => Math.min(b, 2) },
     sound: { color: "#b08a2e", box: b => Math.min(b, 1) },
     none:  { color: "#b4553b", box: () => 0 },
@@ -230,9 +233,10 @@
     if (e.key === "ArrowRight" || e.key === " ") next();
     else if (e.key === "ArrowLeft") back();
     else if (e.key === "1") mark("own");
-    else if (e.key === "2") mark("copy");
-    else if (e.key === "3") mark("sound");
-    else if (e.key === "4") mark("none");
+    else if (e.key === "2") mark("sign");
+    else if (e.key === "3") mark("copy");
+    else if (e.key === "4") mark("sound");
+    else if (e.key === "5") mark("none");
   });
   // swipe left/right
   let sx = null;
@@ -268,7 +272,7 @@
   }
   function renderToday() {
     const t = state.today;
-    $("today").textContent = `· today: said ${t.own || 0}, copied ${t.copy || 0}, sound ${t.sound || 0}, didn't ${t.none || 0}`;
+    $("today").textContent = `· today: said ${t.own || 0}, signed ${t.sign || 0}, copied ${t.copy || 0}, sound ${t.sound || 0}, didn't ${t.none || 0}`;
   }
   function renderStats() {
     const rows = window.CARDS.map(c => ({ c, r: rec(c) }))
@@ -276,7 +280,7 @@
     $("stats").innerHTML = rows.map(({ c, r }) =>
       `<tr><td>${c.word}</td>
        <td class="n"><span class="lvl"><i style="width:${(r.box / MAX_BOX) * 100}%"></i></span></td>
-       <td class="n">${r.own || 0} · ${r.copy || 0} · ${r.sound || 0} · ${r.none || 0}</td></tr>`).join("");
+       <td class="n">${r.own || 0} · ${r.sign || 0} · ${r.copy || 0} · ${r.sound || 0} · ${r.none || 0}</td></tr>`).join("");
   }
   $("optHint").onclick = e => { state.hints = !state.hints; e.target.classList.toggle("on", state.hints); save(); };
   $("optFull").onclick = async e => {
