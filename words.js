@@ -35,6 +35,7 @@ window.CARDS = [
   { word: "eggs",        pic: "", group: "words" },
   { word: "apple",       pic: "", group: "words" },
   { word: "truck",       pic: "", group: "words" },
+  { word: "cell phone",  pic: "", group: "words" },
   { word: "lighting",    pic: "", group: "words" },
   { word: "red",         pic: "", group: "words" },
   { word: "pop",         pic: "", group: "words" },
