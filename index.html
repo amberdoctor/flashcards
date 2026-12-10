@@ -6,20 +6,20 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#fff7e8">
+<meta name="theme-color" content="#fbf5e6">
 <title>Leo's Flashcards</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Andika:wght@700&display=swap" rel="stylesheet">
 <style>
-  :root { --bg: #fff7e8; --ink: #2b2118; --muted: rgba(43,33,24,.35); }
+  :root { --bg: #fbf5e6; --ink: #2b2118; --muted: rgba(43,33,24,.35); }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
     font-family: "Andika", "Comic Sans MS", system-ui, sans-serif; overflow: hidden;
     user-select: none; -webkit-user-select: none; touch-action: manipulation; }
   #card { position: fixed; inset: 0; display: flex; flex-direction: column;
     align-items: center; justify-content: center; gap: 2vh; padding: 24px 16px;
-    transition: background-color .35s ease; cursor: pointer; }
+    background: var(--bg); cursor: pointer; }
   #pic { font-size: min(38vw, 30vh); line-height: 1; }
   #word { font-size: min(18vw, 14vh); font-weight: 700; text-align: center;
     line-height: 1.05; letter-spacing: .01em; overflow-wrap: anywhere; }
@@ -124,7 +124,6 @@
 <script>
 (() => {
   const GROUPS = { words: "Words", books: "Book words", sounds: "Sounds", letters: "Letters", signs: "ASL signs" };
-  const COLORS = ["#ffe3c2", "#d8f0e0", "#dbe9fb", "#fbe0e8", "#efe4fb", "#fff1b8", "#d9f2f2", "#fde2d2"];
   const MAX_BOX = 5;
   const KEY = "leo-flashcards-v1";
 
@@ -169,14 +168,12 @@
   // ---- render ----
   const $ = id => document.getElementById(id);
   const cardEl = $("card"), picEl = $("pic"), wordEl = $("word"), hintEl = $("hint");
-  let current = null, colorIdx = 0;
+  let current = null;
 
   function show(c) {
     current = c;
     if (!c) { picEl.textContent = ""; wordEl.textContent = "Pick some cards ⋯"; hintEl.textContent = ""; return; }
     rec(c).seen++;
-    colorIdx = (colorIdx + 1 + Math.floor(Math.random() * (COLORS.length - 1))) % COLORS.length;
-    cardEl.style.backgroundColor = c.word === "red" ? "#ffd1cc" : COLORS[colorIdx];
     cardEl.classList.toggle("letter", c.group === "letters");
     cardEl.classList.toggle("nopic", !c.pic);
     picEl.textContent = c.pic || "";
