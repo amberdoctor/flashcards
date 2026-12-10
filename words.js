@@ -71,4 +71,6 @@ window.CARDS = [
   { word: "milk",      pic: "", group: "signs" },
   { word: "drink",     pic: "", group: "signs" },
   { word: "eat",       pic: "", group: "signs" },
+  { word: "help",      pic: "", group: "signs" },
+  { word: "book",      pic: "", group: "signs" },
 ];
