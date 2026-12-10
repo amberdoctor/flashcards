@@ -97,13 +97,14 @@
 <div id="panel">
   <div id="sheet">
     <h2>Leo's flashcards</h2>
-    <p class="small">Swipe left for the next card and right to go back. Tapping the card does nothing, so he can touch the word freely. Mark each card with the small buttons along the top: <b>Said it</b> (on his own, no prompting), <b>Signed it</b> (answered with the ASL sign instead of the word), <b>Copied me</b> (after you said it), <b>Just a sound</b> (first sound or a close try, like "ah" for on or "mmm" for M), or <b>Didn't say</b>. Cards he says on his own come up less and less; the others come up more.</p>
+    <p class="small">Swipe left for the next card and right to go back. Tapping the word says it out loud (turn this off under Options). Mark each card with the small buttons along the top: <b>Said it</b> (on his own, no prompting), <b>Signed it</b> (answered with the ASL sign instead of the word), <b>Copied me</b> (after you said it), <b>Just a sound</b> (first sound or a close try, like "ah" for on or "mmm" for M), or <b>Didn't say</b>. Cards he says on his own come up less and less; the others come up more.</p>
 
     <h3>Show these cards</h3>
     <div class="chips" id="groups"></div>
 
     <h3>Options</h3>
     <div class="chips">
+      <button class="chip" id="optSpeak">Say word when tapped</button>
       <button class="chip" id="optHint">Grown-up hints</button>
       <button class="chip" id="optFull">Full screen</button>
     </div>
@@ -130,7 +131,7 @@
   // ---- storage (safe if blocked) ----
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
-  const state = Object.assign({ cards: {}, groups: Object.keys(GROUPS), hints: true, day: "", today: {} }, load());
+  const state = Object.assign({ cards: {}, groups: Object.keys(GROUPS), hints: true, speak: true, day: "", today: {} }, load());
   const todayStr = new Date().toDateString();
   if (state.day !== todayStr || !state.today) { state.day = todayStr; state.today = {}; }
   // carry over counts from the earlier right/wrong version
@@ -221,6 +222,18 @@
 
   // ---- events ----
   const stop = fn => e => { e.stopPropagation(); e.preventDefault(); fn(); };
+  // tap the card: the phone says the word out loud
+  function speak() {
+    if (!current || !state.speak || !("speechSynthesis" in window)) return;
+    try {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(current.say || current.word);
+      u.lang = "en-US"; u.rate = 0.8;
+      speechSynthesis.speak(u);
+    } catch {}
+    wordEl.classList.remove("pop"); void wordEl.offsetWidth; wordEl.classList.add("pop");
+  }
+  cardEl.addEventListener("click", speak);
   document.querySelectorAll(".mark").forEach(b => b.addEventListener("click", stop(() => mark(b.dataset.r))));
   $("menuBtn").addEventListener("click", stop(openPanel));
   $("closePanel").addEventListener("click", closePanel);
@@ -256,6 +269,7 @@
       g.appendChild(b);
     }
     $("optHint").classList.toggle("on", state.hints);
+    $("optSpeak").classList.toggle("on", state.speak);
     $("optFull").classList.toggle("on", !!document.fullscreenElement);
     renderToday();
     renderStats();
@@ -278,6 +292,7 @@
        <td class="n"><span class="lvl"><i style="width:${(r.box / MAX_BOX) * 100}%"></i></span></td>
        <td class="n">${r.own || 0} · ${r.sign || 0} · ${r.copy || 0} · ${r.sound || 0} · ${r.none || 0}</td></tr>`).join("");
   }
+  $("optSpeak").onclick = e => { state.speak = !state.speak; e.target.classList.toggle("on", state.speak); save(); };
   $("optHint").onclick = e => { state.hints = !state.hints; e.target.classList.toggle("on", state.hints); save(); };
   $("optFull").onclick = async e => {
     try { document.fullscreenElement ? await document.exitFullscreen() : await document.documentElement.requestFullscreen(); } catch {}
