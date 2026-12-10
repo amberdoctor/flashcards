@@ -43,7 +43,7 @@ window.CARDS = [
   // Words from books and songs
   { word: "boop",        pic: "👆", group: "books" },
   { word: "nose",        pic: "👃", group: "books" },
-  { word: "boo",         pic: "👻", group: "books" },
+  { word: "boo",         pic: "", group: "books" },
   { word: "bus",         pic: "🚌", group: "books" },
   { word: "hop",         pic: "🐰", group: "books" },
 
