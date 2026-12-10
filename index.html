@@ -19,7 +19,7 @@
     user-select: none; -webkit-user-select: none; touch-action: manipulation; }
   #card { position: fixed; inset: 0; display: flex; flex-direction: column;
     align-items: center; justify-content: center; gap: 2vh; padding: 24px 16px;
-    background: var(--bg); cursor: pointer; }
+    background: var(--bg); }
   #pic { font-size: min(38vw, 30vh); line-height: 1; }
   #word { font-size: min(18vw, 14vh); font-weight: 700; text-align: center;
     line-height: 1.05; letter-spacing: .01em; overflow-wrap: anywhere; }
@@ -97,7 +97,7 @@
 <div id="panel">
   <div id="sheet">
     <h2>Leo's flashcards</h2>
-    <p class="small">Tap anywhere on a card to skip it; swipe right to go back a card. Mark each card with the small buttons along the top: <b>Said it</b> (on his own, no prompting), <b>Signed it</b> (answered with the ASL sign instead of the word), <b>Copied me</b> (after you said it), <b>Just a sound</b> (first sound or a close try, like "ah" for on or "mmm" for M), or <b>Didn't say</b>. Cards he says on his own come up less and less; the others come up more.</p>
+    <p class="small">Swipe left for the next card and right to go back. Tapping the card does nothing, so he can touch the word freely. Mark each card with the small buttons along the top: <b>Said it</b> (on his own, no prompting), <b>Signed it</b> (answered with the ASL sign instead of the word), <b>Copied me</b> (after you said it), <b>Just a sound</b> (first sound or a close try, like "ah" for on or "mmm" for M), or <b>Didn't say</b>. Cards he says on his own come up less and less; the others come up more.</p>
 
     <h3>Show these cards</h3>
     <div class="chips" id="groups"></div>
@@ -221,7 +221,6 @@
 
   // ---- events ----
   const stop = fn => e => { e.stopPropagation(); e.preventDefault(); fn(); };
-  cardEl.addEventListener("click", next);
   document.querySelectorAll(".mark").forEach(b => b.addEventListener("click", stop(() => mark(b.dataset.r))));
   $("menuBtn").addEventListener("click", stop(openPanel));
   $("closePanel").addEventListener("click", closePanel);
