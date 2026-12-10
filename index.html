@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#fff7e8">
+<title>Leo's Flashcards</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg: #fff7e8; --ink: #2b2118; --muted: rgba(43,33,24,.35); }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
+    font-family: "Andika", "Comic Sans MS", system-ui, sans-serif; overflow: hidden;
+    user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+  #card { position: fixed; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 2vh; padding: 24px 16px;
+    transition: background-color .35s ease; cursor: pointer; }
+  #pic { font-size: min(38vw, 30vh); line-height: 1; }
+  #word { font-size: min(18vw, 14vh); font-weight: 700; text-align: center;
+    line-height: 1.05; letter-spacing: .01em; overflow-wrap: anywhere; }
+  #card.letter #word { font-size: min(60vw, 52vh); }
+  #card.nopic #pic { display: none; }
+  #card.nopic #word { font-size: min(22vw, 18vh); }
+  #card.letter.nopic #word { font-size: min(60vw, 52vh); }
+  #hint { position: fixed; left: 0; right: 0; bottom: calc(10px + env(safe-area-inset-bottom));
+    text-align: center; font-size: 14px; color: var(--muted); pointer-events: none; }
+  .pop { animation: pop .28s ease-out; }
+  @keyframes pop { from { transform: scale(.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+  /* Tiny grown-up controls */
+  .tiny { position: fixed; z-index: 5; width: 30px; height: 30px; border-radius: 50%;
+    border: 0; padding: 0; font: 700 14px/30px system-ui, sans-serif; text-align: center;
+    color: #fff; opacity: .28; cursor: pointer; }
+  .tiny:active { opacity: .9; }
+  #wrong { left: calc(8px + env(safe-area-inset-left)); bottom: calc(8px + env(safe-area-inset-bottom)); background: #b4553b; }
+  #right { right: calc(8px + env(safe-area-inset-right)); bottom: calc(8px + env(safe-area-inset-bottom)); background: #3f7d4e; }
+  #menuBtn { right: calc(8px + env(safe-area-inset-right)); top: calc(8px + env(safe-area-inset-top)); background: #6b5a4a; }
+  #backBtn { left: calc(8px + env(safe-area-inset-left)); top: calc(8px + env(safe-area-inset-top)); background: #6b5a4a; }
+  #flash { position: fixed; inset: 0; pointer-events: none; opacity: 0; transition: opacity .25s; z-index: 4; }
+
+  /* Settings panel */
+  #panel { position: fixed; inset: 0; z-index: 10; background: rgba(30,22,15,.55);
+    display: none; align-items: flex-end; justify-content: center; }
+  #panel.open { display: flex; }
+  #sheet { background: #fffdf8; width: 100%; max-width: 560px; max-height: 88vh; overflow: auto;
+    border-radius: 18px 18px 0 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+    font-family: system-ui, -apple-system, sans-serif; font-size: 15px; }
+  #sheet h2 { margin: 0 0 4px; font-size: 18px; }
+  #sheet h3 { margin: 18px 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: #8a7867; }
+  #sheet p.small { margin: 0; color: #7a6a5a; font-size: 13px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { border: 1.5px solid #d9cbb8; background: #fff; border-radius: 999px; padding: 7px 12px;
+    font: inherit; font-size: 14px; color: var(--ink); cursor: pointer; }
+  .chip.on { background: #2b2118; border-color: #2b2118; color: #fff; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn { border: 0; border-radius: 10px; padding: 10px 14px; font: inherit; font-size: 14px;
+    background: #efe6d8; color: var(--ink); cursor: pointer; }
+  .btn.dark { background: #2b2118; color: #fff; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  td { padding: 6px 4px; border-bottom: 1px solid #f0e8dc; }
+  td.n { text-align: right; font-variant-numeric: tabular-nums; color: #7a6a5a; white-space: nowrap; }
+  .lvl { display: inline-block; width: 64px; height: 6px; background: #eee3d3; border-radius: 3px; vertical-align: middle; }
+  .lvl i { display: block; height: 100%; background: #3f7d4e; border-radius: 3px; }
+</style>
+</head>
+<body>
+<div id="card" aria-live="polite">
+  <div id="pic"></div>
+  <div id="word"></div>
+</div>
+<div id="hint"></div>
+<div id="flash"></div>
+
+<button class="tiny" id="backBtn" aria-label="Previous card">‹</button>
+<button class="tiny" id="menuBtn" aria-label="Settings">⋯</button>
+<button class="tiny" id="wrong" aria-label="He didn't get it">✕</button>
+<button class="tiny" id="right" aria-label="He got it">✓</button>
+
+<div id="panel">
+  <div id="sheet">
+    <h2>Leo's flashcards</h2>
+    <p class="small">Tap anywhere on a card to skip it. Use the tiny ✓ (bottom right) and ✕ (bottom left) to mark whether he said it. Cards he gets right come up less often; cards he misses come up more.</p>
+
+    <h3>Show these cards</h3>
+    <div class="chips" id="groups"></div>
+
+    <h3>Options</h3>
+    <div class="chips">
+      <button class="chip" id="optPics">Pictures</button>
+      <button class="chip" id="optHint">Grown-up hints</button>
+      <button class="chip" id="optFull">Full screen</button>
+    </div>
+
+    <h3>Progress <span id="today" style="text-transform:none;letter-spacing:0;font-weight:400"></span></h3>
+    <table id="stats"></table>
+    <p class="small" style="margin-top:8px">Progress is saved in this phone's browser only.</p>
+
+    <div class="row" style="margin-top:16px">
+      <button class="btn dark" id="closePanel">Back to cards</button>
+      <button class="btn" id="resetBtn">Reset progress</button>
+    </div>
+  </div>
+</div>
+
+<script src="words.js"></script>
+<script>
+(() => {
+  const GROUPS = { words: "Words", books: "Book words", sounds: "Sounds", letters: "Letters", signs: "ASL signs" };
+  const COLORS = ["#ffe3c2", "#d8f0e0", "#dbe9fb", "#fbe0e8", "#efe4fb", "#fff1b8", "#d9f2f2", "#fde2d2"];
+  const MAX_BOX = 5;
+  const KEY = "leo-flashcards-v1";
+
+  // ---- storage (safe if blocked) ----
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
+  const state = Object.assign({ cards: {}, groups: Object.keys(GROUPS), pics: true, hints: true, day: "", dayRight: 0, dayWrong: 0 }, load());
+  const today = new Date().toDateString();
+  if (state.day !== today) { state.day = today; state.dayRight = 0; state.dayWrong = 0; }
+
+  const idOf = c => c.group + ":" + c.word;
+  const rec = c => (state.cards[idOf(c)] ||= { box: 1, right: 0, wrong: 0, seen: 0 });
+
+  // ---- spaced repetition: weighted pick, low boxes far more likely ----
+  const history = [];   // ids shown, newest last
+  let pos = -1;         // position in history (for back button)
+  const pool = () => window.CARDS.filter(c => state.groups.includes(c.group));
+
+  function pick() {
+    const cards = pool();
+    if (!cards.length) return null;
+    const recent = history.slice(-Math.min(6, Math.floor(cards.length / 2)));
+    let total = 0;
+    const weights = cards.map(c => {
+      const r = rec(c);
+      let w = Math.pow(2, MAX_BOX - r.box);         // box 0 → 32, box 5 → 1
+      if (r.seen === 0) w *= 1.5;                   // nudge unseen cards in
+      if (recent.includes(idOf(c))) w = 0;          // no quick repeats
+      total += w; return w;
+    });
+    if (total === 0) return cards[Math.floor(Math.random() * cards.length)];
+    let x = Math.random() * total;
+    for (let i = 0; i < cards.length; i++) { x -= weights[i]; if (x <= 0) return cards[i]; }
+    return cards[cards.length - 1];
+  }
+
+  // ---- render ----
+  const $ = id => document.getElementById(id);
+  const cardEl = $("card"), picEl = $("pic"), wordEl = $("word"), hintEl = $("hint");
+  let current = null, colorIdx = 0;
+
+  function show(c) {
+    current = c;
+    if (!c) { picEl.textContent = ""; wordEl.textContent = "Pick some cards ⋯"; hintEl.textContent = ""; return; }
+    rec(c).seen++;
+    colorIdx = (colorIdx + 1 + Math.floor(Math.random() * (COLORS.length - 1))) % COLORS.length;
+    cardEl.style.backgroundColor = c.word === "red" ? "#ffd1cc" : COLORS[colorIdx];
+    cardEl.classList.toggle("letter", c.group === "letters");
+    cardEl.classList.toggle("nopic", !state.pics || !c.pic);
+    picEl.textContent = c.pic || "";
+    wordEl.textContent = c.word;
+    const bits = [];
+    if (c.group === "signs") bits.push("ASL sign");
+    if (c.note) bits.push(c.note);
+    hintEl.textContent = state.hints ? bits.join(" · ") : "";
+    cardEl.classList.remove("pop"); void cardEl.offsetWidth; cardEl.classList.add("pop");
+    save();
+  }
+
+  function next() {
+    if (pos < history.length - 1) { pos++; show(byId(history[pos])); return; }
+    const c = pick();
+    if (c) { history.push(idOf(c)); pos = history.length - 1; }
+    show(c);
+  }
+  function back() { if (pos > 0) { pos--; show(byId(history[pos])); } }
+  const byId = id => window.CARDS.find(c => idOf(c) === id);
+
+  function flash(color) {
+    const f = $("flash"); f.style.background = color; f.style.opacity = ".18";
+    setTimeout(() => f.style.opacity = "0", 160);
+  }
+  function mark(ok) {
+    if (!current) return;
+    const r = rec(current);
+    if (ok) { r.right++; r.box = Math.min(MAX_BOX, r.box + 1); state.dayRight++; flash("#3f7d4e"); }
+    else    { r.wrong++; r.box = 0; state.dayWrong++; flash("#b4553b"); }
+    r.last = Date.now();
+    save();
+    setTimeout(next, 180);
+  }
+
+  // ---- events ----
+  const stop = fn => e => { e.stopPropagation(); e.preventDefault(); fn(); };
+  cardEl.addEventListener("click", next);
+  $("right").addEventListener("click", stop(() => mark(true)));
+  $("wrong").addEventListener("click", stop(() => mark(false)));
+  $("backBtn").addEventListener("click", stop(back));
+  $("menuBtn").addEventListener("click", stop(openPanel));
+  $("closePanel").addEventListener("click", closePanel);
+  $("panel").addEventListener("click", e => { if (e.target.id === "panel") closePanel(); });
+  document.addEventListener("keydown", e => {
+    if (e.key === "ArrowRight" || e.key === " ") next();
+    else if (e.key === "ArrowLeft") back();
+    else if (e.key === "y") mark(true);
+    else if (e.key === "n") mark(false);
+  });
+  // swipe left/right
+  let sx = null;
+  cardEl.addEventListener("touchstart", e => { sx = e.touches[0].clientX; }, { passive: true });
+  cardEl.addEventListener("touchend", e => {
+    if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; sx = null;
+    if (Math.abs(dx) > 60) { e.preventDefault(); dx < 0 ? next() : back(); }
+  });
+
+  // ---- settings panel ----
+  function openPanel() {
+    const g = $("groups"); g.innerHTML = "";
+    for (const [k, label] of Object.entries(GROUPS)) {
+      const b = document.createElement("button");
+      b.className = "chip" + (state.groups.includes(k) ? " on" : "");
+      b.textContent = label;
+      b.onclick = () => {
+        state.groups = state.groups.includes(k) ? state.groups.filter(x => x !== k) : [...state.groups, k];
+        b.classList.toggle("on"); save();
+      };
+      g.appendChild(b);
+    }
+    $("optPics").classList.toggle("on", state.pics);
+    $("optHint").classList.toggle("on", state.hints);
+    $("optFull").classList.toggle("on", !!document.fullscreenElement);
+    $("today").textContent = `· today ✓ ${state.dayRight}  ✕ ${state.dayWrong}`;
+    renderStats();
+    $("panel").classList.add("open");
+  }
+  function closePanel() {
+    $("panel").classList.remove("open");
+    if (!current || !state.groups.includes(current.group)) { history.length = 0; pos = -1; next(); }
+    else show(current);
+  }
+  function renderStats() {
+    const rows = window.CARDS.map(c => ({ c, r: rec(c) }))
+      .sort((a, b) => a.r.box - b.r.box || (b.r.wrong - a.r.wrong) || a.c.word.localeCompare(b.c.word));
+    $("stats").innerHTML = rows.map(({ c, r }) =>
+      `<tr><td>${c.pic || ""} ${c.word}</td>
+       <td class="n"><span class="lvl"><i style="width:${(r.box / MAX_BOX) * 100}%"></i></span></td>
+       <td class="n">✓ ${r.right} &nbsp;✕ ${r.wrong}</td></tr>`).join("");
+  }
+  $("optPics").onclick = e => { state.pics = !state.pics; e.target.classList.toggle("on", state.pics); save(); };
+  $("optHint").onclick = e => { state.hints = !state.hints; e.target.classList.toggle("on", state.hints); save(); };
+  $("optFull").onclick = async e => {
+    try { document.fullscreenElement ? await document.exitFullscreen() : await document.documentElement.requestFullscreen(); } catch {}
+    e.target.classList.toggle("on", !!document.fullscreenElement);
+  };
+  $("resetBtn").onclick = () => {
+    if (!confirmReset()) return;
+    state.cards = {}; state.dayRight = 0; state.dayWrong = 0; save(); renderStats();
+    $("today").textContent = "· today ✓ 0  ✕ 0";
+  };
+  let resetArmed = false;
+  function confirmReset() {   // tap twice instead of a blocking dialog
+    if (resetArmed) { resetArmed = false; $("resetBtn").textContent = "Reset progress"; return true; }
+    resetArmed = true; $("resetBtn").textContent = "Tap again to reset";
+    setTimeout(() => { resetArmed = false; $("resetBtn").textContent = "Reset progress"; }, 3000);
+    return false;
+  }
+
+  // keep the screen awake while showing cards
+  let lock = null;
+  async function wake() { try { lock = await navigator.wakeLock.request("screen"); } catch {} }
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") wake(); });
+  wake();
+
+  next();
+})();
+</script>
+</body>
+</html>
