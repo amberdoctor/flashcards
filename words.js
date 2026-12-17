@@ -68,6 +68,12 @@ window.CARDS = [
   { word: "R", pic: "", group: "letters" },
   { word: "B", pic: "", group: "letters", note: "buh" },
   { word: "P", pic: "", group: "letters", note: "puh" },
+  { word: "F", pic: "", group: "letters", note: "fff", added: "2026-12-17" },
+  { word: "C", pic: "", group: "letters", note: "kuh", added: "2026-12-17" },
+  { word: "L", pic: "", group: "letters", note: "lll", added: "2026-12-17" },
+  { word: "T", pic: "", group: "letters", note: "tuh", added: "2026-12-17" },
+  { word: "N", pic: "", group: "letters", note: "nnn", added: "2026-12-17" },
+  { word: "G", pic: "", group: "letters", note: "guh", added: "2026-12-17" },
 
   // ASL signs
   { word: "more",      pic: "", group: "signs" },
