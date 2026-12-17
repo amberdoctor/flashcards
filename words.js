@@ -39,6 +39,7 @@ window.CARDS = [
   { word: "cell phone",  pic: "", group: "words" },
   { word: "water",       pic: "", group: "words", added: "2026-12-10" },
   { word: "ball",        pic: "", group: "words", added: "2026-12-16" },
+  { word: "in",          pic: "", group: "words", added: "2026-12-16" },
   { word: "lighting",    pic: "", group: "words" },
   { word: "red",         pic: "", group: "words" },
   { word: "pop",         pic: "", group: "words" },
