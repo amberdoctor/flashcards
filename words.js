@@ -4,6 +4,7 @@
 //   pic:   picture (left empty: cards show words only)
 //   group: "words", "books", "sounds", "letters" or "signs"
 //   note:  optional small hint for the grown-up (shown at the bottom)
+//   added: date the word was added to the list (YYYY-MM-DD), from Dec 2026 on
 
 window.CARDS = [
   // Spoken words
@@ -36,7 +37,7 @@ window.CARDS = [
   { word: "apple",       pic: "", group: "words" },
   { word: "truck",       pic: "", group: "words" },
   { word: "cell phone",  pic: "", group: "words" },
-  { word: "water",       pic: "", group: "words" },
+  { word: "water",       pic: "", group: "words", added: "2026-12-10" },
   { word: "lighting",    pic: "", group: "words" },
   { word: "red",         pic: "", group: "words" },
   { word: "pop",         pic: "", group: "words" },
@@ -51,6 +52,8 @@ window.CARDS = [
 
   // Sounds for things
   { word: "arf",         pic: "", group: "sounds" },
+  { word: "baa",         pic: "", group: "sounds", note: "the sheep says…", added: "2026-12-16" },
+  { word: "maa",         pic: "", group: "sounds", note: "the goat says…", added: "2026-12-16" },
   { word: "whirrr",      pic: "", group: "sounds", note: "the fan goes…" },
 
   // Letters
