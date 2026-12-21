@@ -28,6 +28,7 @@ window.CARDS = [
   { word: "night night", pic: "", group: "words" },
   { word: "yum",         pic: "", group: "words" },
   { word: "ouch",        pic: "", group: "words" },
+  { word: "ow",          pic: "", group: "words", added: "2026-12-21" },
   { word: "outta there", pic: "", group: "words" },
   { word: "dog",         pic: "", group: "words" },
   { word: "duck",        pic: "", group: "words" },
