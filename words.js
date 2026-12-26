@@ -63,6 +63,7 @@ window.CARDS = [
 
   // Sounds for things
   { word: "arf",         pic: "", group: "sounds" },
+  { word: "woof",        pic: "", group: "sounds", note: "the dog says…", added: "2026-12-26" },
   { word: "baa",         pic: "", group: "sounds", note: "the sheep says…", added: "2026-12-16" },
   { word: "maa",         pic: "", group: "sounds", note: "the goat says…", added: "2026-12-16" },
   { word: "whirrr",      pic: "", group: "sounds", note: "the fan goes…" },
