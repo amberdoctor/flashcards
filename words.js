@@ -47,6 +47,7 @@ window.CARDS = [
   { word: "old",         pic: "", group: "words", added: "2026-12-22" },
   { word: "bike",        pic: "", group: "words", added: "2026-12-25" },
   { word: "yogis",       pic: "", group: "words", added: "2026-12-25" },
+  { word: "train",       pic: "", group: "words", added: "2026-12-27" },
   { word: "ball",        pic: "", group: "words", added: "2026-12-16" },
   { word: "in",          pic: "", group: "words", added: "2026-12-16" },
   { word: "lighting",    pic: "", group: "words" },
